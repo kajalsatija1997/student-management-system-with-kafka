@@ -1,0 +1,35 @@
+server:
+  port: 8081  # Student Service runs on port 8081
+
+spring:
+  application:
+    name: student-service  # This name is used for service discovery
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092  # Kafka server address
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: student-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"  # Allow deserialization from any package
+
+# Eureka Client Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/  # Eureka Server URL
+    register-with-eureka: true  # Register this service with Eureka
+    fetch-registry: true  # Fetch registry from Eureka
+
+# Actuator Configuration (for health checks)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+

@@ -1,0 +1,33 @@
+server:
+  port: 8080  # API Gateway runs on port 8080
+
+spring:
+  application:
+    name: api-gateway
+  
+  cloud:
+    gateway:
+      routes:
+        # Route for Student Service
+        - id: student-service
+          uri: lb://student-service  # 'lb' means load-balanced, uses service name from Eureka
+          predicates:
+            - Path=/api/students/**
+          filters:
+            - StripPrefix=0
+        
+        # Route for Course Service
+        - id: course-service
+          uri: lb://course-service
+          predicates:
+            - Path=/api/courses/**
+          filters:
+            - StripPrefix=0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
